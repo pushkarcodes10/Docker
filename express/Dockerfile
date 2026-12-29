@@ -1,20 +1,18 @@
-# use aan fficial image of Node.js runtime
-FROM node:22-alpine
+# Multi Stage Build
 
-# set the eorking directory
+# --- Stage 1 --- Build Stage
+FROM node:22-alpine AS builder
+
 WORKDIR /app
 
-#copy all package.json files in the working directory
 COPY package*.json ./
-
-# install dependencies
 RUN npm install
-
-# copy all files in the current directory to the working directory
 COPY . .
 
-# expose the port on which the app will run
+# --- Stage 2 --- Production Stage
+FROM node:22-alpine
+WORKDIR /app
+COPY --from=builder /app /app
 ENV PORT=3000
-
-# run the app
-CMD ["node", "index.js"]
+EXPOSE 3000
+CMD [ "node", "index.js" ]
